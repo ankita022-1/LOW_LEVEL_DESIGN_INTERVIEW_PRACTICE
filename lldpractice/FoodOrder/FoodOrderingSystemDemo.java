@@ -137,3 +137,64 @@ class Order {
         System.out.println("-------------------------");
     }
 }
+
+class OrderService {
+    private Map<String, Order> orders = new HashMap<>();
+    private int orderCounter = 1;
+
+    public Order placeOrder(User user, Restaurant restaurant, List<OrderItem> items) {
+        String orderId = "ORD" + orderCounter++;
+        Order order = new Order(orderId, user, restaurant, items);
+        orders.put(orderId, order);
+        System.out.println("Order placed successfully: " + orderId);
+        return order;
+    }
+
+    public void updateOrderStatus(String orderId, OrderStatus status) {
+        Order order = orders.get(orderId);
+        if (order != null) {
+            order.updateStatus(status);
+        } else {
+            System.out.println("Order not found: " + orderId);
+        }
+    }
+
+    public Order getOrder(String orderId) {
+        return orders.get(orderId);
+    }
+}
+
+public class FoodOrderingSystemDemo {
+    public static void main(String[] args) {
+        // Create users
+        User user1 = new User("u1", "Alice", "123 Main St");
+
+        // Create restaurants and menu
+        Restaurant rest1 = new Restaurant("r1", "Pizza Place", "Downtown");
+        rest1.addMenuItem(new MenuItem("m1", "Margherita Pizza", "Classic cheese pizza", 12.99));
+        rest1.addMenuItem(new MenuItem("m2", "Pepperoni Pizza", "Pepperoni and cheese", 14.99));
+
+        Restaurant rest2 = new Restaurant("r2", "Burger Joint", "Uptown");
+        rest2.addMenuItem(new MenuItem("m3", "Cheeseburger", "Beef burger with cheese", 9.99));
+        rest2.addMenuItem(new MenuItem("m4", "Fries", "Crispy french fries", 3.99));
+
+        // Create order service
+        OrderService orderService = new OrderService();
+
+        // User selects items to order
+        List<OrderItem> items = new ArrayList<>();
+        items.add(new OrderItem(rest1.getMenu().get(0), 2)); // 2 Margherita pizzas
+        items.add(new OrderItem(rest1.getMenu().get(1), 1)); // 1 Pepperoni pizza
+
+        // Place order
+        Order order = orderService.placeOrder(user1, rest1, items);
+
+        // Print order details
+        order.printOrderDetails();
+
+        // Update order status
+        orderService.updateOrderStatus(order.getOrderId(), OrderStatus.PREPARING);
+        orderService.updateOrderStatus(order.getOrderId(), OrderStatus.OUT_FOR_DELIVERY);
+        orderService.updateOrderStatus(order.getOrderId(), OrderStatus.DELIVERED);
+    }
+}
